@@ -19,6 +19,7 @@ import { Loader2, Building2, Star } from 'lucide-react'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { VerificationBadge } from '@/components/company/VerificationBadge'
+import { updateCurrentUserProfile } from '@/lib/updateCurrentUserProfile'
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
@@ -75,9 +76,7 @@ export default function MainMentor() {
 
     setIsUploadingPhoto(true)
     try {
-      const formData = new FormData()
-      formData.append('picture', selectedFile)
-      await userApi.updateCurrentUser(formData, { timeout: 60_000 })
+      await updateCurrentUserProfile({}, selectedFile, { timeout: 60_000 })
 
       const res = await userApi.getCurrentUser({ timeout: 60_000 })
       useAuthStore.getState().setUser(res.data.data)

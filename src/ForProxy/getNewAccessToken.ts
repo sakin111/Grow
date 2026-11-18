@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use server"
 
-import { nomad } from "@/env.auto";
 import { deleteCookie, getCookie, setCookie } from "./getCookie";
 import { verifyAccessToken } from "./verifyAccessToken";
 import { parse } from "cookie";
+import { getBackendApiUrl } from "@/lib/backend-urls";
 
 
 export async function getNewAccessToken() {
@@ -37,7 +37,7 @@ export async function getNewAccessToken() {
 
 
         const cookieHeader = `accessToken=${accessToken || ''}; refreshToken=${refreshToken || ''}`;
-        const response = await fetch(`${nomad.NEXT_PUBLIC_API_URL}/auth/refresh-token`, {
+        const response = await fetch(`${getBackendApiUrl()}/auth/refresh-token`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

@@ -1,8 +1,5 @@
 import { NextRequest } from "next/server"
-
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-const API_BASE_URL = `${BACKEND_URL.replace(/\/+$/, "").replace(/\/api\/v1$/i, "")}/api/v1`
+import { getBackendApiUrl } from "@/lib/backend-urls"
 
 async function handler(
   req: NextRequest,
@@ -12,8 +9,7 @@ async function handler(
   const { path } = await params
 
   const queryString = req.nextUrl.search
-
-  const url = `${API_BASE_URL}/${path.join("/")}${queryString}`
+  const url = `${getBackendApiUrl()}/${path.join("/")}${queryString}`
 
   const requestHeaders = new Headers()
   const contentType = req.headers.get("content-type")
@@ -23,6 +19,10 @@ async function handler(
   const cookie = req.headers.get("cookie")
   if (cookie) {
     requestHeaders.set("cookie", cookie)
+  }
+  const authorization = req.headers.get("authorization")
+  if (authorization) {
+    requestHeaders.set("authorization", authorization)
   }
 
   const requestInit: RequestInit & { duplex?: "half" } = {

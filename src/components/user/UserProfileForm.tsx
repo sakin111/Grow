@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
 import { userApi } from '@/lib/apiService'
+import { updateCurrentUserProfile } from '@/lib/updateCurrentUserProfile'
 import { useAuthStore } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -61,16 +62,11 @@ export function UserProfileForm() {
     setIsLoading(true)
 
     try {
-      const formData = new FormData()
-      formData.append('name', values.name)
-      if (selectedFile) {
-        formData.append('picture', selectedFile)
-      }
-
-      await userApi.updateCurrentUser(formData)
+      await updateCurrentUserProfile({ name: values.name }, selectedFile || undefined)
 
       const res = await userApi.getCurrentUser()
       setUser(res.data.data)
+      setSelectedFile(null)
       toast.success('Profile updated successfully')
     } catch (error: unknown) {
       type AxiosErrorLike = {

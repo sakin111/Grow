@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useParams, useRouter } from 'next/navigation'
 import { useVideoStore } from '@/stores/videoStore'
+import { getSessionAccessErrorMessage } from '@/lib/session-errors'
 
 const getErrorMessage = (error: unknown, fallback: string) =>
   isAxiosError<{ message?: string }>(error)
@@ -77,10 +78,13 @@ export default function SessionDetailPage() {
     try {
       const res = await apiService.session.startSession(id)
       const { token, serverUrl } = res.data.data
+      if (typeof token !== 'string' || !token || typeof serverUrl !== 'string' || !serverUrl) {
+        throw new Error('The backend did not return valid video session credentials.')
+      }
       setLiveKitConfig({ token, serverUrl, roomName: id })
       router.push(`/session/${id}`)
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, 'Failed to start session'))
+      toast.error(getSessionAccessErrorMessage(error, 'start'))
       setIsStartingSession(false)
     }
   }
@@ -90,10 +94,13 @@ export default function SessionDetailPage() {
     try {
       const res = await apiService.session.joinSession(id)
       const { token, serverUrl } = res.data.data
+      if (typeof token !== 'string' || !token || typeof serverUrl !== 'string' || !serverUrl) {
+        throw new Error('The backend did not return valid video session credentials.')
+      }
       setLiveKitConfig({ token, serverUrl, roomName: id })
       router.push(`/session/${id}`)
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, 'Failed to join session'))
+      toast.error(getSessionAccessErrorMessage(error, 'join'))
       setIsStartingSession(false)
     }
   }

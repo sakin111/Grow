@@ -5,9 +5,11 @@ import { PATCH } from './[...path]/route'
 describe('API proxy multipart forwarding', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
   })
 
   it('preserves multipart headers, cookies, and body bytes', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.example.test/api/v1')
     const boundary = 'grow-test-boundary'
     const multipartBody = [
       `--${boundary}`,

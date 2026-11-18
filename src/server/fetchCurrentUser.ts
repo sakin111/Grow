@@ -2,7 +2,7 @@
 "use server"
 
 import { getCookie } from "@/ForProxy/getCookie"
-import { nomad } from "@/env.auto"
+import { getBackendApiUrl } from "@/lib/backend-urls"
 
 
 export async function fetchCurrentUser(): Promise<{
@@ -17,7 +17,7 @@ export async function fetchCurrentUser(): Promise<{
       return { success: false, message: "No access token" }
     }
 
-    const response = await fetch(`${nomad.NEXT_PUBLIC_API_URL}/user/me`, {
+    const response = await fetch(`${getBackendApiUrl()}/user/me`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -35,7 +35,7 @@ export async function fetchCurrentUser(): Promise<{
         if (refreshResult?.tokenRefreshed) {
           const newAccessToken = await getCookie("accessToken")
           if (newAccessToken) {
-            const retryResponse = await fetch(`${nomad.NEXT_PUBLIC_API_URL}/user/me`, {
+            const retryResponse = await fetch(`${getBackendApiUrl()}/user/me`, {
               method: "GET",
               headers: {
                 "Content-Type": "application/json",

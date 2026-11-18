@@ -6,11 +6,21 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Send, Hand } from 'lucide-react'
 import { format } from 'date-fns'
+import { useAuthStore } from '@/stores/authStore'
 
-export function ChatPanel({ onSendMessage }: { onSendMessage: (message: string) => void }) {
+export function ChatPanel({
+  connected,
+  onSendMessage,
+}: {
+  connected: boolean
+  onSendMessage: (message: string) => void
+}) {
   const [input, setInput] = useState('')
   const messages = useVideoStore(state => state.messages)
   const participants = useVideoStore(state => state.participants)
+  const role = useAuthStore(state => state.user?.role)
+  const partnerRole = role === 'MENTOR' ? 'OWNER' : 'MENTOR'
+  const partnerConnected = participants.some(participant => participant.role === partnerRole)
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault()
@@ -21,7 +31,17 @@ export function ChatPanel({ onSendMessage }: { onSendMessage: (message: string) 
 
   return (
     <div className="w-80 border-l bg-card flex flex-col h-full">
-      <div className="p-4 border-b font-semibold">Chat</div>
+      <div className="border-b p-4">
+        <div className="font-semibold">Chat</div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {connected ? 'Chat connected' : 'Reconnecting to chat...'}
+        </p>
+        {!partnerConnected && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            Waiting for the {partnerRole === 'MENTOR' ? 'mentor' : 'owner'} to connect.
+          </p>
+        )}
+      </div>
       
       <div className="flex-1 p-4 overflow-y-auto">
         <div className="space-y-4">

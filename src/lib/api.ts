@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from 'axios'
 import { toast } from 'sonner'
+import { getBackendApiUrl } from '@/lib/backend-urls'
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -19,8 +20,7 @@ const getBaseURL = () => {
     return '/api/v1'
   }
   // Server-side: direct backend access (cookies forwarded manually)
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://grow-backend-8oxe.onrender.com/api/v1'
-  return `${backendUrl}`
+  return getBackendApiUrl()
 }
 const api = axios.create({
   withCredentials: true,

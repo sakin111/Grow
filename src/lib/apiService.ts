@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { AxiosRequestConfig } from 'axios'
 import api from '@/lib/api'
-import { nomad } from '@/env.auto'
 import { UserStatus } from '@/types'
 import type { Company } from '@/types'
+import { getBackendApiUrl } from '@/lib/backend-urls'
 
 const buildQueryString = (params?: string | URLSearchParams | null) => {
   if (!params) return ''
@@ -43,7 +43,7 @@ export const authApi = {
     api.post('/auth/google/exchange', payload, { skipAuthHandling: true }),
   googleAuthUrl: (returnTo = '/feed') => {
     const callback = `/login/google-callback?redirect=${encodeURIComponent(returnTo)}`
-    const apiUrl = nomad.NEXT_PUBLIC_API_URL.replace(/\/+$/, '')
+    const apiUrl = getBackendApiUrl()
     return `${apiUrl}/auth/google?redirect=${encodeURIComponent(callback)}`
   },
 }
