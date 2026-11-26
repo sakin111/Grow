@@ -4,16 +4,18 @@ import { useState } from 'react'
 import { useVideoStore } from '@/stores/videoStore'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { Send, Hand } from 'lucide-react'
+import { Send, Hand, X } from 'lucide-react'
 import { format } from 'date-fns'
 import { useAuthStore } from '@/stores/authStore'
 
 export function ChatPanel({
   connected,
   onSendMessage,
+  onClose,
 }: {
   connected: boolean
   onSendMessage: (message: string) => void
+  onClose?: () => void
 }) {
   const [input, setInput] = useState('')
   const messages = useVideoStore(state => state.messages)
@@ -30,16 +32,31 @@ export function ChatPanel({
   }
 
   return (
-    <div className="w-80 border-l bg-card flex flex-col h-full">
-      <div className="border-b p-4">
-        <div className="font-semibold">Chat</div>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {connected ? 'Chat connected' : 'Reconnecting to chat...'}
-        </p>
-        {!partnerConnected && (
+    <div className="flex h-full w-full flex-col bg-card">
+      <div className="flex items-start justify-between border-b p-4">
+        <div>
+          <div className="font-semibold">Chat</div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Waiting for the {partnerRole === 'MENTOR' ? 'mentor' : 'owner'} to connect.
+            {connected ? 'Chat connected' : 'Reconnecting to chat...'}
           </p>
+          {!partnerConnected && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Waiting for the {partnerRole === 'MENTOR' ? 'mentor' : 'owner'} to connect.
+            </p>
+          )}
+        </div>
+        {onClose && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="lg:hidden"
+            onClick={onClose}
+            aria-label="Return to video"
+            title="Return to video"
+          >
+            <X className="h-4 w-4" />
+          </Button>
         )}
       </div>
       
@@ -69,7 +86,7 @@ export function ChatPanel({
         </div>
       </div>
 
-      <form onSubmit={handleSend} className="p-4 flex gap-2">
+      <form onSubmit={handleSend} className="flex gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Input 
           value={input} 
           onChange={e => setInput(e.target.value)} 

@@ -2,7 +2,7 @@
 
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
-import { Menu, Home, MessageSquare, Users, Calendar, UserCircle, Shield, Briefcase } from 'lucide-react'
+import { Menu, Home, MessageSquare, Users, Calendar, UserCircle, Shield, Briefcase, Wallet } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
@@ -34,6 +34,10 @@ export function MobileNav() {
     ...(dashboardItem ? [dashboardItem] : []),
     ...navItems,
   ]
+
+  if (user?.role === 'OWNER') {
+    items.push({ name: 'Wallet', href: '/owner/wallet', icon: Wallet })
+  }
 
   if (user?.role === 'ADMIN') {
     items.push({ name: 'Admin', href: '/admin', icon: Shield })

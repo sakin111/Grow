@@ -231,6 +231,12 @@ export const uploadApi = {
   },
 }
 
+export const billingApi = {
+  getWallet: () => api.get('/billing/wallet'),
+  createCheckout: (creditPackage: string) =>
+    api.post('/billing/credits/checkout', { package: creditPackage }),
+}
+
 export const adminApi = {
   getUsers: (query?: string | URLSearchParams, config?: AxiosRequestConfig) =>
     api.get(`/admin/users${buildQueryString(query)}`, config),
@@ -256,4 +262,5 @@ export const apiService = {
   upload: uploadApi,
   admin: adminApi,
   social: socialApi,
+  billing: billingApi,
 }

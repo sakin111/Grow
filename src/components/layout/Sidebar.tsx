@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { Home, MessageSquare, Users, Calendar, UserCircle, Shield, Briefcase } from 'lucide-react'
+import { Home, MessageSquare, Users, Calendar, UserCircle, Shield, Briefcase, Wallet } from 'lucide-react'
 import { useAuthStore } from '@/stores/authStore'
 import { getDefaultDashboardRoute } from '@/lib/auth-utils'
 
@@ -21,16 +21,20 @@ export function Sidebar() {
 
   const dashboardItem = user?.role
     ? {
-        ADMIN: { name: 'Dashboard', href: getDefaultDashboardRoute(user.role), icon: Shield },
-        OWNER: { name: 'Dashboard', href: getDefaultDashboardRoute(user.role), icon: Briefcase },
-        MENTOR: { name: 'Dashboard', href: getDefaultDashboardRoute(user.role), icon: Calendar },
-      }[user.role]
+      ADMIN: { name: 'Dashboard', href: getDefaultDashboardRoute(user.role), icon: Shield },
+      OWNER: { name: 'Dashboard', href: getDefaultDashboardRoute(user.role), icon: Briefcase },
+      MENTOR: { name: 'Dashboard', href: getDefaultDashboardRoute(user.role), icon: Calendar },
+    }[user.role]
     : null
 
   const items = [
     ...(dashboardItem ? [dashboardItem] : []),
     ...navItems,
   ]
+
+  if (user?.role === 'OWNER') {
+    items.push({ name: 'Wallet', href: '/owner/wallet', icon: Wallet })
+  }
 
   if (user?.role === 'ADMIN') {
     items.push({ name: 'Admin', href: '/admin', icon: Shield })

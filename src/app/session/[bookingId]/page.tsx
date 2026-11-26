@@ -9,7 +9,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { ChatPanel } from '@/components/video/ChatPanel'
 import { useAuthStore } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
-import { Hand, Loader2 } from 'lucide-react'
+import { Hand, Loader2, MessageSquare, PhoneOff } from 'lucide-react'
 import { useSocket } from '@/hooks/useSocket'
 import { useEffect, useState } from 'react'
 import { apiService } from '@/lib/apiService'
@@ -35,6 +35,7 @@ export default function SessionPage() {
   const [isConnecting, setIsConnecting] = useState(true)
   const [restoreAttempt, setRestoreAttempt] = useState(0)
   const [connectAttempt, setConnectAttempt] = useState(0)
+  const [isChatOpen, setIsChatOpen] = useState(false)
 
   useEffect(() => {
     if (token && serverUrl) return
@@ -159,7 +160,7 @@ export default function SessionPage() {
 
   if (!token || !serverUrl) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
         {restoreError ? (
           <>
             <p role="alert" className="text-center text-destructive">{restoreError}</p>
@@ -201,7 +202,7 @@ export default function SessionPage() {
 
   if (roomError || !room) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
         {roomError ? (
           <p role="alert" className="text-center text-destructive">{roomError}</p>
         ) : (
@@ -230,13 +231,56 @@ export default function SessionPage() {
   }
 
   return (
-    <div className="flex h-full w-full">
-      <div className="relative flex flex-1 flex-col bg-zinc-950">
-        <div className="absolute left-4 top-4 z-10 flex items-center gap-4 rounded-full bg-background/80 px-4 py-2 text-foreground shadow-md backdrop-blur-sm">
-          <span className="font-bold">🌱 Grow Room</span>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-red-500"></span>
-            <span className="text-sm font-semibold">LIVE</span>
+    <div className="flex h-dvh w-full overflow-hidden bg-zinc-950">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-zinc-950">
+        <div className="absolute left-3 right-3 top-3 z-10 flex items-center justify-between gap-2 sm:left-4 sm:right-4 sm:top-4">
+          <div className="flex min-w-0 items-center gap-3 rounded-full bg-background/80 px-3 py-2 text-foreground shadow-md backdrop-blur-sm sm:gap-4 sm:px-4">
+            <span className="font-bold">🌱 Grow Room</span>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-red-500"></span>
+              <span className="text-sm font-semibold">LIVE</span>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              variant="secondary"
+              size="icon"
+              className="h-10 w-10 lg:hidden"
+              onClick={() => setIsChatOpen(true)}
+              aria-label="Open chat"
+              title="Open chat"
+            >
+              <MessageSquare className="h-4 w-4" />
+            </Button>
+            <Button
+              variant={isHandRaised ? 'default' : 'secondary'}
+              size="sm"
+              onClick={handleToggleHand}
+              className="h-10 min-w-10 rounded-full px-3 shadow-lg"
+              aria-label={isHandRaised ? 'Lower hand' : 'Raise hand'}
+            >
+              <Hand className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">{isHandRaised ? 'Lower Hand' : 'Raise Hand'}</span>
+            </Button>
+            {user?.role === 'MENTOR' && (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleEndSession}
+                disabled={isEndingSession}
+                className="h-10 min-w-10 rounded-full px-3 shadow-lg"
+                aria-label={isEndingSession ? 'Ending session' : 'End session for all'}
+              >
+                {isEndingSession ? (
+                  <Loader2 className="h-4 w-4 animate-spin sm:mr-2" />
+                ) : (
+                  <PhoneOff className="h-4 w-4 sm:mr-2" />
+                )}
+                <span className="hidden sm:inline">
+                  {isEndingSession ? 'Ending Session...' : 'End Session For All'}
+                </span>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -259,38 +303,31 @@ export default function SessionPage() {
             const device = kind === 'audioinput' ? 'microphone' : 'camera'
             toast.error(`Could not access your ${device}. Allow browser permission and try again.`)
           }}
-          style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+          style={{
+            height: '100%',
+            width: '100%',
+            minHeight: 0,
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
         >
           <VideoConference />
           <RoomAudioRenderer />
         </LiveKitRoom>
-
-        <div className="absolute bottom-4 left-4 z-10 flex gap-2">
-          <Button
-            variant={isHandRaised ? 'default' : 'secondary'}
-            size="sm"
-            onClick={handleToggleHand}
-            className="rounded-full shadow-lg"
-          >
-            <Hand className="mr-2 h-4 w-4" />
-            {isHandRaised ? 'Lower Hand' : 'Raise Hand'}
-          </Button>
-
-          {user?.role === 'MENTOR' && (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleEndSession}
-              disabled={isEndingSession}
-              className="rounded-full shadow-lg"
-            >
-              {isEndingSession ? 'Ending Session...' : 'End Session For All'}
-            </Button>
-          )}
-        </div>
+        {isChatOpen && (
+          <div className="absolute inset-0 z-20 bg-background lg:hidden">
+            <ChatPanel
+              connected={connected}
+              onSendMessage={sendMessage}
+              onClose={() => setIsChatOpen(false)}
+            />
+          </div>
+        )}
       </div>
-
-      <ChatPanel connected={connected} onSendMessage={sendMessage} />
+      <aside className="hidden h-full w-80 shrink-0 border-l bg-card lg:block">
+        <ChatPanel connected={connected} onSendMessage={sendMessage} />
+      </aside>
     </div>
   )
 }

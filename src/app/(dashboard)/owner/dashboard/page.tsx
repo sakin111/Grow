@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Briefcase, Users, BarChart3, MessageSquare, BadgeCheck } from 'lucide-react'
+import { Briefcase, Users, BarChart3, MessageSquare, BadgeCheck, Wallet } from 'lucide-react'
 import { apiService } from '@/lib/apiService'
 import { SessionBooking, User, Discussion } from '@/types'
 import { getCookie } from '@/ForProxy/getCookie'
@@ -71,13 +71,22 @@ const page = async () => {
           <h1 className="text-3xl font-bold tracking-tight mb-2">Owner Dashboard</h1>
           <p className="text-muted-foreground">Overview of your company activity, mentor connections, and session demand.</p>
         </div>
-        <Link
-          href="/mentors"
-          className={cn(buttonVariants(), 'w-fit')}
-        >
-          <CalendarPlus className="mr-2 h-4 w-4" />
-          Book a Video & Chat Session
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/owner/wallet"
+            className={cn(buttonVariants({ variant: 'outline' }), 'w-fit')}
+          >
+            <Wallet className="mr-2 h-4 w-4" />
+            Credit Wallet
+          </Link>
+          <Link
+            href="/mentors"
+            className={cn(buttonVariants(), 'w-fit')}
+          >
+            <CalendarPlus className="mr-2 h-4 w-4" />
+            Book a Video & Chat Session
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -101,6 +110,10 @@ const page = async () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3 text-sm text-muted-foreground">
+              <Link href="/owner/wallet" className="font-medium text-primary hover:underline">
+                Credit Wallet
+              </Link>
+              <p>View your balance, buy credits, and see purchase history.</p>
               <Link href="/company" className="font-medium text-primary hover:underline">
                 View company profile
               </Link>

@@ -154,3 +154,20 @@ export interface ParticipantInfo {
   handRaised: boolean
   joinedAt: number
 }
+
+// --- Billing / Monetization ---
+
+export type CreditPackage = '100' | '500'
+
+export interface CreditPurchase {
+  id: string
+  creditAmount: number
+  grossAmountCents: number
+  currency: string
+  createdAt: string
+}
+
+export interface Wallet {
+  balance: number
+  purchases: CreditPurchase[]
+}
