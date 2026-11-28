@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
-import { Loader2, ArrowLeft } from 'lucide-react'
+import { Loader2, ArrowLeft, CheckCircle2, Ban, XCircle } from 'lucide-react'
 import Link from 'next/link'
 import { billingApi } from '@/lib/apiService'
 import { WalletBalance } from '@/components/billing/WalletBalance'
@@ -15,14 +15,14 @@ import type { Wallet } from '@/types'
 function WalletContent() {
   const queryClient = useQueryClient()
   const searchParams = useSearchParams()
+  const checkoutStatus = searchParams.get('checkout')
 
   // Refresh wallet data after returning from Stripe Checkout
   useEffect(() => {
-    const checkoutStatus = searchParams.get('checkout')
-    if (checkoutStatus === 'success' || checkoutStatus === 'cancel') {
+    if (checkoutStatus === 'success' || checkoutStatus === 'cancel' || checkoutStatus === 'failure') {
       void queryClient.invalidateQueries({ queryKey: ['wallet'] })
     }
-  }, [searchParams, queryClient])
+  }, [checkoutStatus, queryClient])
 
   const {
     data: wallet,
@@ -72,6 +72,27 @@ function WalletContent() {
           Purchase credits to book mentoring sessions.
         </p>
       </div>
+
+      {checkoutStatus === 'success' && (
+        <div role="status" className="flex items-center gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-400">
+          <CheckCircle2 className="h-5 w-5 shrink-0" />
+          <span>Payment successful! Your credit balance has been updated.</span>
+        </div>
+      )}
+
+      {checkoutStatus === 'cancel' && (
+        <div role="status" className="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-400">
+          <Ban className="h-5 w-5 shrink-0" />
+          <span>Checkout was cancelled. No charges were made.</span>
+        </div>
+      )}
+
+      {checkoutStatus === 'failure' && (
+        <div role="alert" className="flex items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          <XCircle className="h-5 w-5 shrink-0" />
+          <span>Payment failed. Please check your payment details and try again.</span>
+        </div>
+      )}
 
       {/* Balance */}
       <WalletBalance balance={wallet.balance} />
